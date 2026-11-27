@@ -10,6 +10,7 @@ export type Experience = {
 export const experience: Experience[] = [
   {
     role: 'PhD Candidate',
+    period: '2024 – Present',
     organization: 'Eindhoven University of Technology',
     bullets: [
       'Generative artificial intelligence for tailored synthetic image generation',
@@ -20,6 +21,7 @@ export const experience: Experience[] = [
   },
   {
     role: 'Computer Vision Researcher',
+    period: '2023',
     organization: 'Fraunhofer Portugal AICOS',
     bullets: ['Anomaly detection for in-line visual inspection in the semiconductor industry'],
     logo: '/logos/fraunhofer_small.png',
@@ -27,6 +29,7 @@ export const experience: Experience[] = [
   },
   {
     role: 'MSc Electrical Engineering',
+    period: '2020 – 2023',
     organization: 'Faculty of Engineering, University of Porto',
     bullets: [
       'Graduated with GPA of 18/20',
@@ -36,6 +39,7 @@ export const experience: Experience[] = [
   },
   {
     role: 'Research Assistant',
+    period: '2022 – 2023',
     organization: 'INESC TEC - CTM',
     bullets: [
       'Handled occlusion-aware recognition of human activity',
@@ -45,6 +49,7 @@ export const experience: Experience[] = [
   },
   {
     role: 'BSc Electrical Engineering',
+    period: '2017 – 2020',
     organization: 'Faculty of Engineering, University of Porto',
     bullets: ['Graduated with GPA of 18/20'],
     logo: '/logos/feup_small.png',

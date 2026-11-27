@@ -1,9 +1,9 @@
 export const profile = {
   name: 'Francisco Caetano',
-  tagline: 'Generative imaging researcher building deployable models.',
+  tagline: 'Unifying generation and understanding.',
   title: 'PhD Candidate · Eindhoven University of Technology',
   summary:
-    'My research focuses on practical, deployable generative solutions for image generation and editing, domain adaptation, and out-of-distribution detection to tackle real-world problems in medical imaging. I am now extending this work with the goal of unifying generative and discriminative frameworks.',
+    'I build models that can both generate images and understand them. My work so far has produced practical, deployable generative methods for image generation and editing, domain adaptation, and out-of-distribution detection in medical imaging. I am now extending it toward single frameworks that unify generative and discriminative modeling, with the goal of scene understanding and world modeling.',
   location: 'Eindhoven, Netherlands',
   contact: {
     email: 'f.caetano@tue.nl',

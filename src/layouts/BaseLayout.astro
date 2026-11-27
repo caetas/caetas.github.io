@@ -1,10 +1,30 @@
 ---
 import '../styles/global.css';
+import { profile, socialLinks } from '@data/profile';
 
-const { title = 'Francisco Caetano', description = 'PhD Candidate at Eindhoven University of Technology. Research on generative AI for medical imaging.' } = Astro.props as {
+const { title = 'Francisco Caetano', description = 'PhD Candidate at Eindhoven University of Technology, working on unifying generation and understanding.' } = Astro.props as {
   title?: string;
   description?: string;
 };
+
+// Stamped at build time, so every deploy refreshes it.
+const lastUpdated = new Date().toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og/home.jpg', Astro.site).href;
+
+// Structured data so search engines can show a profile card.
+const personJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  url: Astro.site?.href,
+  image: new URL(profile.heroImage, Astro.site).href,
+  jobTitle: 'PhD Candidate',
+  description: profile.tagline,
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Eindhoven University of Technology' },
+  sameAs: socialLinks.map((link) => link.href),
+});
 ---
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -13,7 +33,23 @@ const { title = 'Francisco Caetano', description = 'PhD Candidate at Eindhoven U
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" href="/logos/fc.png" />
+
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={profile.name} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={personJsonLd} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -30,15 +66,14 @@ const { title = 'Francisco Caetano', description = 'PhD Candidate at Eindhoven U
     </script>
   </head>
   <body class="min-h-screen bg-white text-gray-900 antialiased">
-    <div class="mx-auto max-w-3xl px-6 py-12 text-justify">
-      <div class="mb-8 flex justify-end">
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Toggle color theme">
-          ☾
-        </button>
-      </div>
+    <div class="relative mx-auto max-w-3xl px-6 py-12">
+      <button id="theme-toggle" class="theme-toggle absolute right-6 top-6 sm:top-12" type="button" aria-pressed="false" aria-label="Toggle color theme">
+        ☾
+      </button>
       <main><slot /></main>
-      <footer class="mt-16 border-t border-gray-200 pt-6 text-sm text-gray-400">
+      <footer class="mt-16 flex flex-wrap justify-between gap-2 border-t border-gray-200 pt-6 text-sm text-gray-400">
         <span>&copy; {new Date().getFullYear()} Francisco Caetano</span>
+        <span>Last updated {lastUpdated}</span>
       </footer>
     </div>
     <script is:inline>

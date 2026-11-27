@@ -10,6 +10,7 @@
   --border: #e5e7eb;
   --link: #2563eb;
   --link-hover: #1d4ed8;
+  --award: #b45309;
 }
 
 html[data-theme='dark'] {
@@ -20,6 +21,12 @@ html[data-theme='dark'] {
   --border: #273244;
   --link: #93c5fd;
   --link-hover: #bfdbfe;
+  --award: #fbbf24;
+}
+
+.award {
+  color: var(--award);
+  font-weight: 500;
 }
 
 html, body {
@@ -73,6 +80,26 @@ a:hover {
   font-size: 12px;
   color: var(--muted);
   background: transparent;
+}
+
+.news-list {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.news-list li {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.75rem;
+}
+
+.news-date {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .theme-toggle:hover {

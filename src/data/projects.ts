@@ -26,13 +26,14 @@ export const projects: Project[] = [
     tags: ['Generative AI', 'Open Source', 'Computer Vision'],
   },
   {
-    title: 'RARE25',
+    title: 'RARE Challenge',
     summary:
-      'The RARE25 Challenge focuses on building a classification system that can accurately detect early-stage cancer in patients with Barrett’s Esophagus.',
+      'MICCAI challenge on detecting early-stage cancer in patients with Barrett’s Esophagus. Co-organized in 2025 (RARE25) and 2026 (RARE26), which drew over 30 participating teams.',
     image: '/images/rare.jpeg',
     imageAlt: 'RARE Logo',
     links: [
-      { label: 'Project Page', href: 'https://rare25.grand-challenge.org/' },
+      { label: 'RARE26', href: 'https://rare26.grand-challenge.org/' },
+      { label: 'RARE25', href: 'https://rare25.grand-challenge.org/' },
     ],
     tags: ['Medical Imaging', 'Cancer Detection', 'Challenge'],
   },
