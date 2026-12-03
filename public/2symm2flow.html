@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2Symm2Flow: Semantic Segmentation Through Aligned Generation</title>
+  <meta name="description" content="2Symm2Flow: a unified flow model that segments an image in a single step and synthesizes images from semantic masks, by aligning representations and the mask readout.">
+  <link rel="canonical" href="https://caetas.github.io/2symm2flow.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Francisco Caetano">
+  <meta property="og:title" content="2Symm2Flow: Semantic Segmentation Through Aligned Generation">
+  <meta property="og:description" content="One flow transformer that segments in a single step and synthesizes from masks, by fixing the two misalignments that hold unified models back.">
+  <meta property="og:url" content="https://caetas.github.io/2symm2flow.html">
+  <meta property="og:image" content="https://caetas.github.io/og/2symm2flow.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="2Symm2Flow: Semantic Segmentation Through Aligned Generation">
+  <meta name="twitter:image" content="https://caetas.github.io/og/2symm2flow.jpg">
+  <link rel="icon" href="logos/fc.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="css/2symm2flow.css">
+
+  <!-- Same theme switch as the main site (shared localStorage key). -->
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = stored || (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+</head>
+<body>
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <a class="home" href="/">← Francisco Caetano</a>
+    <nav aria-label="Sections">
+      <a href="#idea">Idea</a>
+      <a href="#method">Method</a>
+      <a href="#results">Results</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#bibtex">BibTeX</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">☾</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="wrap">
+      <!-- TODO: replace with the venue once accepted. -->
+      <p class="eyebrow"><span class="dot"></span>Under review</p>
+      <span class="method-name">2Symm2Flow</span>
+      <h1>Semantic Segmentation Through Aligned Generation</h1>
+
+      <p class="authors">
+        <a href="/">Francisco Caetano</a>,
+        <a href="https://research.tue.nl/en/persons/christiaan-ga-viviers">Christiaan Viviers</a>,
+        <a href="https://www.tue.nl/en/research/researchers/fons-van-der-sommen">Fons van der Sommen</a>
+      </p>
+      <p class="affil">Eindhoven University of Technology</p>
+
+      <div class="links">
+        <!-- TODO: once each is public, set the href, drop class "soon" and aria-disabled, and add target="_blank" rel="noopener". -->
+        <!-- arXiv: https://arxiv.org/abs/XXXX.XXXXX -->
+        <a class="btn soon" href="#" aria-disabled="true" id="link-arxiv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+          arXiv
+        </a>
+        <!-- Code: https://github.com/caetas/2Symm2Flow -->
+        <a class="btn soon" href="#" aria-disabled="true" id="link-code">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.82 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+          Code
+        </a>
+        <!-- SenseNova-Vision implementation of the method -->
+        <a class="btn soon" href="#" aria-disabled="true" id="link-sensenova">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>
+          SenseNova code
+        </a>
+        <!-- Weights: e.g. https://huggingface.co/ocaetas/2Symm2Flow -->
+        <a class="btn soon" href="#" aria-disabled="true" id="link-weights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+          Weights
+        </a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h10M7 12h10M7 16h6"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <p class="tldr">
+        One flow transformer that <strong>segments an image in a single step</strong> and
+        <strong>synthesizes an image from a mask in 25</strong>, by fixing the two misalignments
+        that keep unified models behind specialized ones.
+      </p>
+
+      <!-- Shared-time flow demo -->
+      <figure class="flow-demo reveal" id="flow-demo">
+        <div class="flow-panels">
+          <div class="flow-panel img" id="panel-img">
+            <div class="label"><span class="tag">Image</span><span class="state" id="state-img"></span></div>
+            <canvas id="flow-img" width="256" height="256" aria-label="Image latent along the shared trajectory"></canvas>
+            <div class="flow-eq">\( z_t^{x} = t\,\epsilon^{x} + (1-t)\,z^{x} \)</div>
+          </div>
+          <div class="flow-swap" aria-hidden="true">⇄</div>
+          <div class="flow-panel mask" id="panel-mask">
+            <div class="label"><span class="tag">Mask</span><span class="state" id="state-mask"></span></div>
+            <canvas id="flow-mask" width="256" height="256" aria-label="Mask latent along the shared trajectory"></canvas>
+            <div class="flow-eq">\( z_t^{m} = t\,z^{m} + (1-t)\,\epsilon^{m} \)</div>
+          </div>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <svg class="arc" id="arc" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="track"></div>
+          <div id="ticks"></div>
+          <div class="thumb" id="thumb"></div>
+          <input type="range" id="t-range" min="0" max="1" step="0.001" value="1" aria-label="Shared time t">
+        </div>
+        <div class="timeline-ends">
+          <span><b>t = 0</b> · image clean</span>
+          <span>shared time <i>t</i></span>
+          <span>mask clean · <b>t = 1</b></span>
+        </div>
+
+        <div class="flow-controls">
+          <button class="chip" type="button" id="btn-synth">▶ Synthesize <span class="k">25 NFEs</span></button>
+          <button class="chip" type="button" id="btn-seg">▶ Segment <span class="k">1 NFE</span></button>
+          <button class="chip" type="button" id="btn-auto" aria-pressed="true">Autoplay</button>
+        </div>
+        <p class="status" id="flow-status" aria-live="polite"></p>
+        <p class="note">Drag along <i>t</i> to explore. Shown in pixel space for clarity; the model works on SD3 latents.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ================= ABSTRACT ================= -->
+  <section class="block" id="abstract">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="kicker">Abstract</p>
+        <p>
+          Unified models promise to combine visual perception and synthesis within a single network, yet their
+          understanding often lags behind specialized models. We investigate this gap through semantic segmentation and
+          semantic image synthesis, two complementary mappings between images and semantic layouts. We identify two key
+          limitations of existing flow-based approaches: generative representations lack the spatially resolved
+          semantics needed for dense prediction, and autoencoders trained on natural images struggle to decode
+          segmentation masks.
+        </p>
+        <p>
+          To address these limitations, we introduce <b>2Symm2Flow</b>, a bidirectional model built on a pretrained
+          flow transformer. Image and mask tokens share spatial coordinates and are aligned with features from a frozen
+          vision foundation model. A lightweight segmentation decoder, jointly optimized with the transformer, enables
+          one-step segmentation while preserving multi-step image synthesis. On CelebAMask-HQ, 2Symm2Flow achieves
+          state-of-the-art semantic image synthesis (FID 4.9) and competitive segmentation performance (80.5 mIoU),
+          substantially outperforming previous unified models. When extended to a larger unified multimodal model, these
+          core principles achieve state-of-the-art results, reaching an FID of 5.3 and 49.2 mIoU on COCO-Stuff. These
+          results demonstrate that representation alignment can close the gap between visual understanding and
+          generation without compromising synthesis quality.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE GAP ================= -->
+  <section class="block" id="idea">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="kicker">The idea</p>
+        <h2>Unified models understand less than they generate</h2>
+        <p class="lead">
+          Segmentation maps an image to its layout; semantic image synthesis maps a layout to a plausible image. Both
+          are governed by the same joint distribution, so a single model should be able to do both. In practice,
+          unified models segment far worse than dedicated segmenters. We argue this is not an inherent cost of sharing
+          one network, but the result of two misalignments.
+        </p>
+      </div>
+
+      <div class="gaps">
+        <div class="card gap-card reveal" style="--c: var(--dino)">
+          <div class="badge"><i>1</i>Representation</div>
+          <h3>Generative features are not semantic enough</h3>
+          <p>
+            Features learned by regressing velocities favor transport over semantic separation, and align only weakly
+            with self-supervised encoders such as DINOv2, especially in their spatial structure.
+          </p>
+          <p class="fix"><b>Fix:</b> give image and mask tokens shared coordinates and align both with DINOv2 features of the image.</p>
+        </div>
+        <div class="card gap-card reveal" style="--c: var(--mask)">
+          <div class="badge"><i>2</i>Readout</div>
+          <h3>A natural-image VAE cannot read masks</h3>
+          <p>
+            Masks are decoded by an autoencoder trained on photos, which struggles with the piecewise-constant
+            structure of segmentation maps, especially at object boundaries.
+          </p>
+          <p class="fix"><b>Fix:</b> a lightweight segmentation decoder, trained jointly with the transformer, reads the mask out in one step.</p>
+        </div>
+      </div>
+
+      <div class="card chart-card figure reveal" id="gap-chart">
+        <div class="chart-head">
+          <h4>Segmentation vs. synthesis, all at once</h4>
+          <div class="seg-toggle" role="group" aria-label="Dataset">
+            <button type="button" data-ds="celeba" aria-pressed="true">CelebAMask-HQ</button>
+            <button type="button" data-ds="coco" aria-pressed="false">COCO-Stuff</button>
+          </div>
+        </div>
+        <svg class="chart" id="gap-svg" viewBox="0 0 640 380" role="img" aria-label="FID versus mIoU for unified, segmentation and generative models"></svg>
+        <div class="legend">
+          <span><i class="sw" style="background: var(--ours)"></i>Our principles (★)</span>
+          <span><i class="sw" style="background: var(--prev)"></i>Previous unified models</span>
+          <span><i class="sw" style="border: 1.5px solid var(--faint)"></i>Segmentation-only / generation-only models</span>
+        </div>
+        <p class="caption">
+          Up and to the right is better at both tasks. Segmentation-only models have no FID and sit on the bottom band;
+          generative models have no mIoU and sit on the left band. Hover a point for its numbers.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= METHOD ================= -->
+  <section class="block" id="method">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="kicker">Method</p>
+        <h2>Two directions, one shared time</h2>
+        <p class="lead">
+          2Symm2Flow builds symmetric flows on Stable Diffusion 3.5 Medium. An image and its color-coded mask are
+          encoded by the frozen SD3 VAE and coupled through a single time \(t\): one modality is clean exactly when the
+          other is pure noise. Segmentation starts from the clean image at \(t=0\); synthesis starts from the clean mask
+          at \(t=1\). The transformer predicts the velocities of both modalities:
+        </p>
+        <div class="mathline">$$\mathcal{L}_{\text{flow}} = \mathbb{E}\big[\lVert \hat v^{x} - (\epsilon^{x} - z^{x})\rVert^2 + \lVert \hat v^{m} - (z^{m} - \epsilon^{m})\rVert^2\big]$$</div>
+        <p class="muted">
+          Pairing each modality with its own noise keeps enough entropy for diverse synthesis, since one layout admits
+          many valid images. On top of this formulation, 2Symm2Flow makes three changes.
+        </p>
+      </div>
+
+      <!-- 1. Architecture stepper -->
+      <div class="sub" id="architecture">
+        <div class="prose reveal">
+          <div class="sub-head"><span class="num">01</span><h3>Separate tokens, shared coordinates, aligned features</h3></div>
+          <p class="muted">
+            Step through how 2Symm2Flow tokenizes the image and the mask, from the original SymmFlow design to the
+            final one. The numbers come from the architectural ablation at 256×256.
+          </p>
+        </div>
+
+        <div class="card stepper reveal" id="arch">
+          <div class="steps" role="tablist" aria-label="Architecture steps">
+            <button class="chip active" type="button" data-step="0"><span class="n">a</span>SymmFlow</button>
+            <button class="chip" type="button" data-step="1"><span class="n">b</span>Token separation</button>
+            <button class="chip" type="button" data-step="2"><span class="n">c</span>+ Shared positions</button>
+            <button class="chip" type="button" data-step="3"><span class="n">d</span>+ Representation alignment</button>
+          </div>
+          <div class="stepper-body">
+            <svg class="diagram" id="arch-svg" viewBox="0 0 440 230" aria-hidden="true">
+              <!-- DINOv2 alignment (step d) -->
+              <g id="a-dino" class="fade" opacity="0">
+                <text class="lbl" x="301" y="12" text-anchor="middle">DINOv2 features of the image</text>
+                <g id="a-feats"></g>
+                <g id="a-lines"></g>
+              </g>
+              <!-- latents -->
+              <g id="a-mask" class="mv">
+                <rect class="cell-mask" x="0" y="0" width="30" height="30" rx="4"/>
+                <rect class="cell-mask" x="30" y="0" width="30" height="30" rx="4"/>
+                <rect class="cell-mask" x="0" y="30" width="30" height="30" rx="4"/>
+                <rect class="cell-mask" x="30" y="30" width="30" height="30" rx="4"/>
+              </g>
+              <g id="a-img" class="mv">
+                <rect class="cell-img" x="0" y="0" width="30" height="30" rx="4"/>
+                <rect class="cell-img" x="30" y="0" width="30" height="30" rx="4"/>
+                <rect class="cell-img" x="0" y="30" width="30" height="30" rx="4"/>
+                <rect class="cell-img" x="30" y="30" width="30" height="30" rx="4"/>
+              </g>
+              <text class="lbl" id="a-lat-label" x="70" y="212" text-anchor="middle"></text>
+              <!-- arrow -->
+              <path class="arrow" d="M116 125 H146"/>
+              <path class="head" d="M152 125 l-7 -4 v8 z"/>
+              <!-- modality embeddings (step c) -->
+              <g id="a-emb" class="fade" opacity="0">
+                <path class="arrow" d="M165 93 v-5 h120 v5 M293 93 v-5 h120 v5"/>
+                <text class="lbl-strong" x="225" y="80" text-anchor="middle" fill="var(--img)" style="fill: var(--img)">+ e_img</text>
+                <text class="lbl-strong" x="353" y="80" text-anchor="middle" style="fill: var(--mask)">+ e_mask</text>
+              </g>
+              <!-- tokens -->
+              <g id="a-tokens"></g>
+              <!-- transformer bar (step d) -->
+              <g id="a-bar" class="fade" opacity="0">
+                <rect class="bar" x="165" y="160" width="248" height="24" rx="7"/>
+                <text class="lbl" x="289" y="176" text-anchor="middle">hidden states after block 8, h⁽⁸⁾</text>
+              </g>
+              <text class="lbl" id="a-tok-label" x="289" y="212" text-anchor="middle"></text>
+            </svg>
+            <div class="step-text">
+              <h4 id="arch-title"></h4>
+              <p id="arch-desc"></p>
+              <div class="metrics" id="arch-metrics">
+                <div class="metric"><div class="what">CelebAMask-HQ · mIoU ↑</div><div class="val"><span data-m="0"></span><span class="delta" data-d="0"></span></div></div>
+                <div class="metric"><div class="what">CelebAMask-HQ · FID ↓</div><div class="val"><span data-m="1"></span><span class="delta" data-d="1"></span></div></div>
+                <div class="metric"><div class="what">COCO-Stuff · mIoU ↑</div><div class="val"><span data-m="2"></span><span class="delta" data-d="2"></span></div></div>
+                <div class="metric"><div class="what">COCO-Stuff · FID ↓</div><div class="val"><span data-m="3"></span><span class="delta" data-d="3"></span></div></div>
+              </div>
+              <p class="metric-note">Deltas relative to SymmFlow. Ablation at 256×256, masks decoded with the SD3 VAE.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Decoder -->
+      <div class="sub" id="decoder">
+        <div class="prose reveal">
+          <div class="sub-head"><span class="num">02</span><h3>A decoder made for masks</h3></div>
+          <p class="muted">
+            The SD3 VAE merges adjacent classes into colors that are not in the palette. Integrating over more steps
+            sharpens the masks but adds false regions. 2Symm2Flow instead predicts the clean mask latent in a single
+            step and decodes it with a small convolutional decoder that outputs class logits directly:
+          </p>
+          <div class="mathline">$$\hat z^{m} = z_t^{m} + (1-t)\,\hat v^{m}$$</div>
+        </div>
+
+        <div class="dec-strip reveal">
+          <figure><img src="images/2symm2flow/dec/input.jpg" alt="Input photo of sheep in a field" loading="lazy"><figcaption><b>Input</b>photo</figcaption></figure>
+          <figure><img src="images/2symm2flow/dec/gt.png" alt="Ground-truth segmentation" loading="lazy"><figcaption><b>Ground truth</b>labels</figcaption></figure>
+          <figure><img src="images/2symm2flow/dec/vae1.png" alt="SD3 VAE decoding after one step, with color artifacts" loading="lazy"><figcaption><b>SD3 VAE</b>1 NFE: color artifacts</figcaption></figure>
+          <figure><img src="images/2symm2flow/dec/vae10.png" alt="SD3 VAE decoding after ten steps, with spurious regions" loading="lazy"><figcaption><b>SD3 VAE</b>10 NFEs: spurious regions</figcaption></figure>
+          <figure class="ours"><img src="images/2symm2flow/dec/ours.png" alt="2Symm2Flow decoder output after one step" loading="lazy"><figcaption><b>Our decoder</b>1 NFE: sharp boundaries</figcaption></figure>
+        </div>
+
+        <div class="bars reveal" id="dec-bars">
+          <div class="bar-row"><div class="name"><b>SD3 VAE</b> · 1 NFE</div><div class="bar-pair"><div class="hbar celeba" data-v="63.5"><span></span><em>63.5</em></div><div class="hbar coco" data-v="25.6"><span></span><em>25.6</em></div></div></div>
+          <div class="bar-row"><div class="name"><b>SD3 VAE</b> · 5 / 10 NFEs</div><div class="bar-pair"><div class="hbar celeba" data-v="64.2"><span></span><em>64.2</em></div><div class="hbar coco" data-v="34.6"><span></span><em>34.6</em></div></div></div>
+          <div class="bar-row"><div class="name"><b>Small decoder</b> · 1 NFE</div><div class="bar-pair"><div class="hbar celeba" data-v="77.1"><span></span><em>77.1</em></div><div class="hbar coco" data-v="35.7"><span></span><em>35.7</em></div></div></div>
+          <div class="bar-row"><div class="name"><b>Large decoder</b> · 1 NFE</div><div class="bar-pair"><div class="hbar celeba" data-v="77.3"><span></span><em>77.3</em></div><div class="hbar coco" data-v="39.3"><span></span><em>39.3</em></div></div></div>
+          <div class="bar-row best"><div class="name"><b>Large + latent alignment</b> · 1 NFE</div><div class="bar-pair"><div class="hbar celeba" data-v="77.9"><span></span><em>77.9</em></div><div class="hbar coco" data-v="43.2"><span></span><em>43.2</em></div></div></div>
+        </div>
+        <div class="legend reveal">
+          <span><i class="sw" style="background: var(--img)"></i>CelebAMask-HQ mIoU</span>
+          <span><i class="sw" style="background: var(--mask)"></i>COCO-Stuff mIoU</span>
+          <span>Decoder ablation at 256×256</span>
+        </div>
+      </div>
+
+      <!-- 3. Training stages -->
+      <div class="sub" id="training">
+        <div class="prose reveal">
+          <div class="sub-head"><span class="num">03</span><h3>Three training stages</h3></div>
+          <p class="muted">
+            The transformer first learns the joint transport, then the decoder learns to read its one-step predictions,
+            and finally both are fine-tuned together so that the predicted latents also adapt to the decoder.
+          </p>
+        </div>
+
+        <div class="card stages reveal" id="stages">
+          <div class="steps" role="tablist" aria-label="Training stages">
+            <button class="chip active" type="button" data-stage="1"><span class="n">1</span>Joint generative training</button>
+            <button class="chip" type="button" data-stage="2"><span class="n">2</span>Decoder training</button>
+            <button class="chip" type="button" data-stage="3"><span class="n">3</span>Latent alignment</button>
+          </div>
+          <div class="stages-body">
+            <svg class="diagram" id="stages-svg" viewBox="0 0 400 225" aria-hidden="true">
+              <defs>
+                <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 1 L10 5 L0 9 z" class="head"/>
+                </marker>
+              </defs>
+
+              <!-- edges -->
+              <g class="edge" data-id="e-in"><path class="line" d="M72 98 H117" marker-end="url(#ah)"/><path class="flow" d="M72 98 H117"/></g>
+              <g class="edge" data-id="e-flow"><path class="line" d="M230 74 C 252 74, 254 35, 275 35" marker-end="url(#ah)"/><path class="flow" d="M230 74 C 252 74, 254 35, 275 35"/></g>
+              <g class="edge" data-id="e-zm"><path class="line" d="M230 101 H297" marker-end="url(#ah)"/><path class="flow" d="M230 101 H297"/><text class="lbl" x="262" y="93" text-anchor="middle">ẑᵐ</text></g>
+              <g class="edge" data-id="e-seg"><path class="line" d="M328 118 V159" marker-end="url(#ah)"/><path class="flow" d="M328 118 V159"/></g>
+              <g class="edge" data-id="e-h8"><path class="line" d="M175 136 V177" marker-end="url(#ah)"/><path class="flow" d="M175 136 V177"/><text class="lbl" x="183" y="160">h⁽⁸⁾</text></g>
+              <g class="edge" data-id="e-dino"><path class="line" d="M96 193 H137" marker-end="url(#ah)"/><path class="flow" d="M96 193 H137"/></g>
+
+              <!-- z_t -->
+              <g class="node" data-id="zt">
+                <rect class="cell-img" x="20" y="50" width="24" height="24" rx="3" style="fill: var(--img-soft); stroke: var(--img)"/>
+                <rect class="cell-img" x="44" y="50" width="24" height="24" rx="3" style="fill: var(--img-soft); stroke: var(--img)"/>
+                <rect class="cell-img" x="20" y="74" width="24" height="24" rx="3" style="fill: var(--img-soft); stroke: var(--img)"/>
+                <rect class="cell-img" x="44" y="74" width="24" height="24" rx="3" style="fill: var(--img-soft); stroke: var(--img)"/>
+                <rect class="cell-mask" x="20" y="98" width="24" height="24" rx="3" style="fill: var(--mask-soft); stroke: var(--mask)"/>
+                <rect class="cell-mask" x="44" y="98" width="24" height="24" rx="3" style="fill: var(--mask-soft); stroke: var(--mask)"/>
+                <rect class="cell-mask" x="20" y="122" width="24" height="24" rx="3" style="fill: var(--mask-soft); stroke: var(--mask)"/>
+                <rect class="cell-mask" x="44" y="122" width="24" height="24" rx="3" style="fill: var(--mask-soft); stroke: var(--mask)"/>
+                <text x="44" y="162" style="font-style: italic; font-family: 'Times New Roman', Georgia, serif; font-size: 14px">z<tspan dy="4" font-size="10">t</tspan></text>
+              </g>
+
+              <g class="node transformer" data-id="tr">
+                <rect x="119" y="60" width="111" height="76" rx="12"/>
+                <text x="175" y="90">Flow</text>
+                <text x="175" y="107">transformer</text>
+              </g>
+              <g class="node loss" data-id="lflow"><rect x="277" y="22" width="66" height="26" rx="13"/><text x="310" y="35">ℒ flow</text></g>
+              <g class="node decoder" data-id="dec"><rect x="299" y="84" width="58" height="34" rx="9"/><text x="328" y="101">Dec.</text></g>
+              <g class="node loss" data-id="lseg"><rect x="295" y="161" width="66" height="26" rx="13"/><text x="328" y="174">ℒ seg</text></g>
+              <g class="node loss" data-id="irepa"><rect x="139" y="180" width="72" height="26" rx="13"/><text x="175" y="193">ℒ iREPA</text></g>
+              <g class="node dino" data-id="dino"><rect x="18" y="180" width="78" height="26" rx="9"/><text x="57" y="193">DINOv2</text></g>
+
+              <!-- trainable / frozen badges -->
+              <g id="badges"></g>
+            </svg>
+            <div class="stage-text">
+              <div data-stage-text="1">
+                <h4>Stage 1 · Joint generative training</h4>
+                <p>The flow transformer learns the joint transport on the noisy image–mask sequence \(z_t\). Hidden states of block 8 are aligned with frozen DINOv2 features of the image, for both image and mask tokens.</p>
+                <div class="mathline">\(\mathcal{L}_1 = \mathcal{L}_{\text{flow}} + \lambda_{\text{REPA}}\,\mathcal{L}_{\text{iREPA}}\)</div>
+              </div>
+              <div data-stage-text="2" hidden>
+                <h4>Stage 2 · Decoder training</h4>
+                <p>The transformer is frozen. A lightweight decoder learns to map the one-step mask prediction \(\hat z^m\) to class logits. Half of each batch uses predicted latents and half uses ground-truth ones.</p>
+                <div class="mathline">\(\mathcal{L}_{\text{seg}} = \mathcal{L}_{\text{CE}} + \mathcal{L}_{\text{Dice}}\)</div>
+              </div>
+              <div data-stage-text="3" hidden>
+                <h4>Stage 3 · Latent alignment</h4>
+                <p>Transformer and decoder are fine-tuned jointly, so the predicted latents adapt to the decoder. The flow and alignment losses are kept, keeping mask latents close to the VAE and preserving synthesis quality.</p>
+                <div class="mathline">\(\mathcal{L}_3 = \mathcal{L}_{\text{flow}} + \lambda_{\text{REPA}}\,\mathcal{L}_{\text{iREPA}} + \lambda_{\text{seg}}\,\mathcal{L}_{\text{seg}}\)</div>
+              </div>
+              <div class="key" aria-hidden="true">
+                <span><svg width="14" height="14" viewBox="-8 -8 16 16"><path class="ic-flame" style="fill:#f97316" d="M0 -7 C3 -3 6 -1 5 3 C4.5 6 2 7.5 0 7.5 C-2 7.5 -5 6 -5 2.5 C-5 0 -3 -1 -2 -3 C-1.5 -1 -0.5 0 0.5 0 C1 -2.5 0 -5 0 -7 Z"/></svg>trainable</span>
+                <span><svg width="14" height="14" viewBox="-8 -8 16 16"><rect x="-5" y="-1" width="10" height="8" rx="1.5" style="fill: var(--muted)"/><path d="M-3 -1 V-3.5 a3 3 0 0 1 6 0 V-1" fill="none" style="stroke: var(--muted)" stroke-width="1.6"/></svg>frozen</span>
+                <span><svg width="22" height="8"><path d="M1 4 H21" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="3 5" stroke-linecap="round" style="stroke: var(--ours)"/></svg>active path</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. NFE explorer -->
+      <div class="sub" id="steps">
+        <div class="prose reveal">
+          <div class="sub-head"><span class="num">04</span><h3>One step to segment, many to synthesize</h3></div>
+          <p class="muted">
+            Segmentation ambiguity lives at object boundaries and in the label hierarchy; it does not come from
+            progressively destroying the image, so all the evidence is there at the start of the trajectory and a
+            single step suffices. Synthesis is one-to-many and keeps benefiting from integration. Pick a number of
+            function evaluations (NFEs) to see both effects.
+          </p>
+        </div>
+
+        <div class="card nfe reveal" id="nfe">
+          <div class="nfe-top">
+            <span class="label">Number of function evaluations</span>
+            <div class="seg-toggle" role="group" aria-label="NFEs" id="nfe-buttons"></div>
+          </div>
+          <div class="nfe-grid" id="nfe-grid"></div>
+          <div class="nfe-charts">
+            <div>
+              <h4>Synthesis FID ↓</h4>
+              <svg class="chart" id="nfe-fid" viewBox="0 0 320 190" aria-label="Synthesis FID versus NFEs"></svg>
+            </div>
+            <div>
+              <h4>Segmentation mIoU ↑</h4>
+              <svg class="chart" id="nfe-miou" viewBox="0 0 320 190" aria-label="Segmentation mIoU versus NFEs"></svg>
+            </div>
+          </div>
+          <div class="legend">
+            <span style="color: var(--ours)"><i class="sw line"></i><span style="color: var(--muted)">2Symm2Flow (decoder + alignment)</span></span>
+            <span style="color: var(--faint)"><i class="sw line"></i><span style="color: var(--muted)">Stage 1 + SD3 VAE</span></span>
+            <span style="color: var(--muted)"><i class="sw line"></i>CelebAMask-HQ</span>
+            <span style="color: var(--muted)"><i class="sw dash"></i>COCO-Stuff</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Transfer -->
+      <div class="sub" id="transfer">
+        <div class="prose reveal">
+          <div class="sub-head"><span class="num">05</span><h3>Beyond symmetric flows</h3></div>
+          <p class="muted">
+            The same principles transfer to SenseNova-Vision, a 14B-parameter unified multimodal model that generates
+            from noise conditioned on text and image tokens. Mask tokens already attend to SigLIP features of the photo,
+            which anchors them to the scene. To align the readout, the mask encoding is adapted to the generator: the
+            model first writes a legend of the classes present, ordered by area, and then draws each class in the color
+            of its legend position. Colors follow a fixed sequence, starting from white and continuing in
+            farthest-point order in RGB, so the few classes in an image get the most distinct colors.
+          </p>
+        </div>
+        <div class="card legend-demo reveal" id="legend-demo">
+          <div>
+            <div class="code" id="legend-code" aria-label="Example legend"></div>
+            <p class="caption">Illustration of the legend format. Class identity is carried by text, and the map is decoded by snapping each pixel to the colors of its own legend.</p>
+          </div>
+          <div>
+            <div class="stat-row">
+              <div class="stat"><div class="v">49.2</div><div class="w">mIoU on COCO-Stuff, above all dedicated segmenters</div></div>
+              <div class="stat"><div class="v">5.3</div><div class="w">FID on COCO-Stuff, best among all methods</div></div>
+              <div class="stat"><div class="v">36.2→49.2</div><div class="w">mIoU over the zero-shot model</div></div>
+            </div>
+            <p class="caption">SenseNova-Vision fine-tuned jointly in both directions with our principles (full fine-tuning, legend format).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section class="block" id="results">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="kicker">Results</p>
+        <h2>Better synthesis, near-specialist segmentation</h2>
+        <p class="lead">
+          2Symm2Flow outperforms all previous generative and unified models in semantic image synthesis, improving the
+          FID on CelebAMask-HQ from 11.9 to 4.9, while segmenting in a single NFE within 1.1 mIoU of SegFace on
+          CelebAMask-HQ and 0.5 mIoU of SegFormer-B5 on COCO-Stuff.
+        </p>
+      </div>
+
+      <div class="table-wrap reveal">
+        <table class="results">
+          <thead>
+            <tr><th></th><th colspan="3">Semantic segmentation (mIoU ↑)</th><th colspan="3">Semantic image synthesis (FID ↓)</th></tr>
+            <tr><th>Method</th><th>NFEs</th><th>CelebAMask-HQ</th><th>COCO-Stuff</th><th>NFEs</th><th>CelebAMask-HQ</th><th>COCO-Stuff</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="7">Segmentation models</td></tr>
+            <tr><td>DML-CSR</td><td>1</td><td>77.8</td><td class="na">—</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr><td>SegFace</td><td>1</td><td class="best">81.6</td><td class="na">—</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr><td>MaskFormer</td><td>1</td><td class="na">—</td><td>37.1</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr><td>FlowSeg</td><td>10</td><td class="na">—</td><td>44.9</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr><td>SegFormer-B5</td><td>1</td><td class="na">—</td><td>46.7</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr><td>SegMan-L</td><td>1</td><td class="na">—</td><td class="second">48.8</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td></tr>
+            <tr class="group"><td colspan="7">Generative models</td></tr>
+            <tr><td>BBDM</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td><td>200</td><td>21.4</td><td class="na">—</td></tr>
+            <tr><td>ControlNet</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td><td>20</td><td>24.0</td><td>36.6</td></tr>
+            <tr><td>SDM</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td><td>1000</td><td>18.8</td><td>15.9</td></tr>
+            <tr><td>SCDM</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td><td>250</td><td>17.4</td><td>15.3</td></tr>
+            <tr><td>SCP-Diff</td><td class="na">✗</td><td class="na">✗</td><td class="na">✗</td><td>800</td><td class="na">—</td><td>11.3</td></tr>
+            <tr class="group"><td colspan="7">Unified multimodal models</td></tr>
+            <tr><td>SemFlow</td><td>25</td><td>69.4</td><td>35.7</td><td>25</td><td>32.6</td><td>90.0</td></tr>
+            <tr><td>SymmFlow</td><td>25</td><td>69.3</td><td>39.6</td><td>25</td><td>11.9</td><td>7.0</td></tr>
+            <tr><td>SenseNova-Vision (0-shot)</td><td>2×50</td><td>14.5</td><td>36.2</td><td>2×50</td><td>71.8</td><td>79.1</td></tr>
+            <tr class="ours"><td>2Symm2Flow-S</td><td>1</td><td class="second">80.5</td><td>43.7</td><td>25</td><td class="best">4.9</td><td class="second">5.9</td></tr>
+            <tr class="ours"><td>2Symm2Flow-M</td><td>1</td><td>80.4</td><td>46.2</td><td>25</td><td>5.1</td><td class="second">5.9</td></tr>
+            <tr class="ours"><td>2Symm2Flow-L</td><td>1</td><td class="second">80.5</td><td>45.8</td><td>25</td><td class="second">5.0</td><td>6.0</td></tr>
+            <tr class="transfer"><td>SenseNova-Vision + Ours (LoRA)</td><td>2×50</td><td>77.6</td><td>48.0</td><td>2×50</td><td>11.7</td><td>6.9</td></tr>
+            <tr class="transfer"><td>SenseNova-Vision + Ours (Full)</td><td>2×50</td><td>78.6</td><td class="best">49.2</td><td>2×50</td><td>6.6</td><td class="best">5.3</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption reveal">Bold marks the best result, underline the second best. — not available; ✗ the method cannot perform the task. -S, -M and -L denote the segmentation decoder size.</p>
+
+      <div class="card latency reveal" id="latency">
+        <div class="lat-group">
+          <h4>Segmentation latency <span class="speed">over 200× faster</span></h4>
+          <div class="lat-row ours"><span class="who">2Symm2Flow-S</span><div class="hbar" data-ms="41"><span></span><em>41 ms</em></div></div>
+          <div class="lat-row ours"><span class="who">2Symm2Flow-M</span><div class="hbar" data-ms="45"><span></span><em>45 ms</em></div></div>
+          <div class="lat-row ours"><span class="who">2Symm2Flow-L</span><div class="hbar" data-ms="55"><span></span><em>55 ms</em></div></div>
+          <div class="lat-row"><span class="who">SenseNova-Vision (COCO)</span><div class="hbar" data-ms="10000"><span></span><em>10.0 s</em></div></div>
+          <div class="lat-row"><span class="who">SenseNova-Vision (CelebA)</span><div class="hbar" data-ms="13800"><span></span><em>13.8 s</em></div></div>
+        </div>
+        <div class="lat-group">
+          <h4>Generation latency <span class="speed">6–7× faster</span></h4>
+          <div class="lat-row ours"><span class="who">2Symm2Flow</span><div class="hbar" data-ms="755"><span></span><em>755 ms</em></div></div>
+          <div class="lat-row"><span class="who">SenseNova-Vision (COCO)</span><div class="hbar" data-ms="4900"><span></span><em>4.9 s</em></div></div>
+          <div class="lat-row"><span class="who">SenseNova-Vision (CelebA)</span><div class="hbar" data-ms="5400"><span></span><em>5.4 s</em></div></div>
+        </div>
+        <div class="lat-axis" aria-hidden="true"><span></span><div class="ticks" id="lat-ticks"></div></div>
+        <p class="caption">Wall-clock time per image on a single B200 GPU at 512×512, batch size 1, log scale. Segmentation uses 1 NFE plus the decoder; generation uses 25 NFEs plus the VAE decoder.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GALLERY ================= -->
+  <section class="block" id="gallery">
+    <div class="wrap">
+      <div class="prose reveal">
+        <p class="kicker">Gallery</p>
+        <h2>See it segment</h2>
+        <p class="lead">
+          Drag across the image to compare the photo with each output. Besides the class map, the decoder gives a
+          per-pixel uncertainty at no extra cost: the normalized entropy of its class distribution. It concentrates
+          where errors occur, at object boundaries and in partly occluded or ambiguous regions.
+        </p>
+      </div>
+
+      <div class="card explorer reveal" id="seg-explorer">
+        <div>
+          <div class="compare" id="compare">
+            <img class="base" id="cmp-base" src="images/2symm2flow/seg/photo-0.jpg" alt="Input photo">
+            <img class="top" id="cmp-top" src="images/2symm2flow/seg/ours-0.jpg" alt="2Symm2Flow segmentation">
+            <div class="divider"></div>
+            <div class="handle" style="left: var(--pos)" aria-hidden="true">⇆</div>
+            <span class="tag l">Photo</span>
+            <span class="tag r" id="cmp-tag">2Symm2Flow</span>
+            <input type="range" min="0" max="100" value="50" id="cmp-range" aria-label="Comparison position">
+          </div>
+          <div class="thumbs" id="seg-thumbs" role="group" aria-label="Choose an image"></div>
+        </div>
+        <div class="layer-list" role="group" aria-label="Choose an output">
+          <button class="layer" type="button" data-layer="ours" aria-pressed="true"><span class="ico" style="color: var(--ours)">★</span><span><b>2Symm2Flow</b><small>Segmentation in 1 NFE.</small></span></button>
+          <button class="layer" type="button" data-layer="snv" aria-pressed="false"><span class="ico">◆</span><span><b>SenseNova-Vision + Ours</b><small>Full fine-tune, 2×50 NFEs.</small></span></button>
+          <button class="layer" type="button" data-layer="gt" aria-pressed="false"><span class="ico">✓</span><span><b>Ground truth</b><small>Dataset annotation.</small></span></button>
+          <button class="layer" type="button" data-layer="err" aria-pressed="false"><span class="ico">✗</span><span><b>Segmentation error</b><small>Pixels where 2Symm2Flow disagrees with the ground truth.</small></span></button>
+          <button class="layer" type="button" data-layer="unc" aria-pressed="false"><span class="ico">≈</span><span><b>Class uncertainty</b><small>Normalized entropy of the decoder's class distribution, from the same single step.</small></span></button>
+        </div>
+      </div>
+
+      <div class="prose reveal sub">
+        <h2>Same mask, many images</h2>
+        <p class="lead">
+          Pairing each modality with its own noise preserves the diversity that synthesis needs. Every sample respects
+          the layout while varying identity, hair, skin tone, lighting and background, or the look of each region in a
+          scene.
+        </p>
+      </div>
+
+      <div class="card synth reveal" id="synth">
+        <div class="synth-bar">
+          <span class="muted" style="font-size: 13.5px">Four samples from four noise seeds</span>
+          <div class="seg-toggle" role="group" aria-label="Model">
+            <button type="button" data-model="ours" aria-pressed="true">2Symm2Flow · 25 NFEs</button>
+            <button type="button" data-model="snv" aria-pressed="false">SenseNova-Vision + Ours · 2×50</button>
+          </div>
+        </div>
+        <div class="synth-main">
+          <div class="src"><img id="synth-mask" src="images/2symm2flow/div/mask-0.png" alt="Conditioning mask"><p>Conditioning mask</p></div>
+          <div class="samples" id="synth-samples"></div>
+        </div>
+        <div class="mask-picker" id="mask-picker" role="group" aria-label="Choose a mask"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BIBTEX ================= -->
+  <section class="block" id="bibtex">
+    <div class="wrap">
+      <div class="prose">
+        <p class="kicker">Citation</p>
+        <h2>BibTeX</h2>
+      </div>
+      <!-- TODO: fill in the arXiv id (or switch to @inproceedings once accepted). -->
+      <div class="bib">
+        <button class="chip" type="button" id="copy-bib">Copy</button>
+        <pre id="bib-text">@article{caetano2026symm2flow,
+  title   = {Semantic Segmentation Through Aligned Generation},
+  author  = {Caetano, Francisco and Viviers, Christiaan and van der Sommen, Fons},
+  journal = {arXiv preprint arXiv:XXXX.XXXXX},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Francisco Caetano</span>
+    <a href="/#publications">More research →</a>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="js/2symm2flow.js"></script>
+</body>
+</html>
